@@ -22,20 +22,22 @@ void init() {
 struct Hashing {
 private:
     vector<pair<int, int> > pre;
-
+ 
 public:
+    Hashing() {
+    }
+ 
     Hashing(string s) {
         int h1 = 0, h2 = 0;
-        for (int i = 0; i < s.size(); i++) {
+        for (int i = 0; i < (int) s.size(); i++) {
             int x = s[i];
             h1 = (1LL * h1 * base1 + x) % mod1;
             h2 = (1LL * h2 * base2 + x) % mod2;
             pre.push_back({h1, h2});
         }
     }
-
-    pair<int,int> get(int l, int r) {
-        // (l & r) -> 0-based
+ 
+    pair<int,int> get(int l, int r) { // l & r 0 based
         pair<int, int> ret = pre[r];
         int sz = r - l + 1;
         if (l) {
@@ -48,7 +50,11 @@ public:
         return ret;
     }
 };
-
+ 
+inline long long combine(pair<int,int> p) {
+    return (long long) p.first * mod2 + p.second; // fits in int64 (mod1*mod2 ~1e18)
+}
+ 
 vector<int> kmp(string a) {
     int n = a.size();
     vector<int> pi(n);

@@ -67,6 +67,18 @@ vector<int> kmp(string a) {
     }
     return pi;
 }
+int aut[55][27];
+ 
+void kmp_automation(string x) {
+    auto pi = kmp(x);
+    aut[0][x[0] - 'a'] = 1;
+    for (int i = 1; i < x.size(); i++) {
+        for (int j = 0; j < 26; j++) {
+            if (x[i] - 'a' == j) aut[i][j] = i + 1;
+            else aut[i][j] = aut[pi[i - 1]][j];
+        }
+    }
+}
 
 vector<int> z_Function(string s) {
     int n = s.size();

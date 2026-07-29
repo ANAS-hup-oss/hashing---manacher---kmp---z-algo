@@ -22,11 +22,11 @@ void init() {
 struct Hashing {
 private:
     vector<pair<int, int> > pre;
- 
+
 public:
     Hashing() {
     }
- 
+
     Hashing(string s) {
         int h1 = 0, h2 = 0;
         for (int i = 0; i < (int) s.size(); i++) {
@@ -36,8 +36,9 @@ public:
             pre.push_back({h1, h2});
         }
     }
- 
-    pair<int,int> get(int l, int r) { // l & r 0 based
+
+    pair<int,int> get(int l, int r) {
+        // l & r 0 based
         pair<int, int> ret = pre[r];
         int sz = r - l + 1;
         if (l) {
@@ -49,12 +50,50 @@ public:
         if (ret.second < 0) ret.second += mod2;
         return ret;
     }
+
+    int fpow(int a, int b, int mod) {
+        int res = 1;
+        while (b) {
+            if (b & 1) res = 1LL * res * a % mod;
+            a = 1LL * a * a % mod;
+            b >>= 1;
+        }
+        return res;
+    }
+
+    int inv(int x, int mod) {
+        return fpow(x, mod - 2, mod);
+    }
+
+    pair<int, int> get_single_hash(int len, int x) {
+        if (len == 0) return {0, 0};
+
+        int geo1 = (pow1[len] - 1 + mod1) % mod1;
+        geo1 = 1LL * geo1 * inv(base1 - 1, mod1) % mod1;
+
+        int geo2 = (pow2[len] - 1 + mod2) % mod2;
+        geo2 = 1LL * geo2 * inv(base2 - 1, mod2) % mod2;
+
+        return {
+            1LL * x * geo1 % mod1,
+            1LL * x * geo2 % mod2
+        };
+    }
+
+    pair<int, int> merge(pair<int, int> left,
+                         pair<int, int> right,
+                         int rightLen) {
+        return {
+            (1LL * left.first * pow1[rightLen] + right.first) % mod1,
+            (1LL * left.second * pow2[rightLen] + right.second) % mod2
+        };
+    }
 };
- 
+
 inline long long combine(pair<int,int> p) {
     return (long long) p.first * mod2 + p.second; // fits in int64 (mod1*mod2 ~1e18)
 }
- 
+
 vector<int> kmp(string a) {
     int n = a.size();
     vector<int> pi(n);

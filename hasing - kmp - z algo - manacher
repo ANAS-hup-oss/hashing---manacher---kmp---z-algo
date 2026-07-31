@@ -89,6 +89,40 @@ public:
         };
     }
 };
+// compare s1[l1..r1] with s2[l2..r2]
+// return:
+//  1  -> first string > second string
+// -1  -> first string < second string
+//  0  -> equal
+int compare(Hashing &h1, int l1, int r1,
+            Hashing &h2, int l2, int r2,
+            const string &s1, const string &s2) {
+
+    int len1 = r1 - l1 + 1;
+    int len2 = r2 - l2 + 1;
+
+    int low = 0, high = min(len1, len2);
+
+    // LCP
+    while (low < high) {
+        int mid = (low + high + 1) >> 1;
+        if (h1.get(l1, l1 + mid - 1) == h2.get(l2, l2 + mid - 1))
+            low = mid;
+        else
+            high = mid - 1;
+    }
+
+    int lcp = low;
+
+    if (lcp == min(len1, len2)) {
+        if (len1 == len2) return 0;
+        return (len1 > len2 ? 1 : -1);
+    }
+
+    if (s1[l1 + lcp] > s2[l2 + lcp]) return 1;
+    if (s1[l1 + lcp] < s2[l2 + lcp]) return -1;
+    return 0;
+}
 
 inline long long combine(pair<int,int> p) {
     return (long long) p.first * mod2 + p.second; // fits in int64 (mod1*mod2 ~1e18)

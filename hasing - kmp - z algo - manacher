@@ -10,7 +10,7 @@ T rand(T l, T r) {
 
 const int base1 = 131, base2 = 137, mod1 = 1e9 + 7, mod2 = 1e9 + 9;
 int pow1[N], pow2[N];
- 
+
 void init() {
     pow1[0] = pow2[0] = 1;
     for (int i = 1; i < N; i++) {
@@ -18,7 +18,7 @@ void init() {
         pow2[i] = (1LL * pow2[i - 1] * base2) % mod2;
     }
 }
- 
+
 int invBase1, invBase2;
 // if you need single hash
 int fpow(int a, int b, int mod) {
@@ -26,33 +26,33 @@ int fpow(int a, int b, int mod) {
     while (b) {
         if (b & 1)
             res = 1LL * res * a % mod;
- 
+
         a = 1LL * a * a % mod;
         b >>= 1;
     }
     return res;
 }
- 
+
 void init2() {
     pow1[0] = pow2[0] = 1;
- 
+
     for (int i = 1; i < N; i++) {
         pow1[i] = 1LL * pow1[i - 1] * base1 % mod1;
         pow2[i] = 1LL * pow2[i - 1] * base2 % mod2;
     }
- 
+
     invBase1 = fpow(base1 - 1, mod1 - 2, mod1);
     invBase2 = fpow(base2 - 1, mod2 - 2, mod2);
 }
- 
+
 struct Hashing {
 private:
     vector<pair<int, int> > pre;
- 
+
 public:
     Hashing() {
     }
- 
+
     Hashing(string s) {
         int h1 = 0, h2 = 0;
         for (int i = 0; i < (int) s.size(); i++) {
@@ -62,7 +62,7 @@ public:
             pre.push_back({h1, h2});
         }
     }
- 
+
     pair<int,int> get(int l, int r) {
         // l & r 0 based
         pair<int, int> ret = pre[r];
@@ -76,7 +76,7 @@ public:
         if (ret.second < 0) ret.second += mod2;
         return ret;
     }
- 
+
     int fpow(int a, int b, int mod) {
         int res = 1;
         while (b) {
@@ -86,28 +86,36 @@ public:
         }
         return res;
     }
- 
+
     int inv(int x, int mod) {
         return fpow(x, mod - 2, mod);
     }
- 
+
     pair<int, int> get_single_hash(int len, int x) {
         if (len == 0)
             return {0, 0};
- 
+
         int geo1 = (pow1[len] - 1 + mod1) % mod1;
         geo1 = 1LL * geo1 * invBase1 % mod1;
- 
+
         int geo2 = (pow2[len] - 1 + mod2) % mod2;
         geo2 = 1LL * geo2 * invBase2 % mod2;
- 
+
         return {
             1LL * x * geo1 % mod1,
             1LL * x * geo2 % mod2
         };
     }
+    pair<int, int> merge(pair<int, int> left,
+                         pair<int, int> right,
+                         int rightLen) {
+        return {
+            (1LL * left.first * pow1[rightLen] + right.first) % mod1,
+            (1LL * left.second * pow2[rightLen] + right.second) % mod2
+        };
+    }
 };
- 
+
 // compare s1[l1..r1] with s2[l2..r2]
 // return:
 //  1  -> first string > second string
@@ -118,9 +126,9 @@ int compare(Hashing &h1, int l1, int r1,
             const string &s1, const string &s2) {
     int len1 = r1 - l1 + 1;
     int len2 = r2 - l2 + 1;
- 
+
     int low = 0, high = min(len1, len2);
- 
+
     // LCP
     while (low < high) {
         int mid = (low + high + 1) >> 1;
@@ -129,32 +137,32 @@ int compare(Hashing &h1, int l1, int r1,
         else
             high = mid - 1;
     }
- 
+
     int lcp = low;
- 
+
     if (lcp == min(len1, len2)) {
         if (len1 == len2) return 0;
         return (len1 > len2 ? 1 : -1);
     }
- 
+
     if (s1[l1 + lcp] > s2[l2 + lcp]) return 1;
     if (s1[l1 + lcp] < s2[l2 + lcp]) return -1;
     return 0;
 }
- 
+
 int compare_nums(Hashing &h1, int l1, int r1,
                  Hashing &h2, int l2, int r2,
                  const string &s1, const string &s2) {
     int len1 = r1 - l1 + 1;
     int len2 = r2 - l2 + 1;
- 
+
     // Find leading zeros in s1
     int z1 = 0; {
         int low = 0, high = len1;
- 
+
         while (low < high) {
             int mid = (low + high + 1) >> 1;
- 
+
             if (h1.get(l1, l1 + mid - 1) ==
                 h1.get_single_hash(mid, '0')) {
                 low = mid;
@@ -162,17 +170,17 @@ int compare_nums(Hashing &h1, int l1, int r1,
                 high = mid - 1;
             }
         }
- 
+
         z1 = low;
     }
- 
+
     // Find leading zeros in s2
     int z2 = 0; {
         int low = 0, high = len2;
- 
+
         while (low < high) {
             int mid = (low + high + 1) >> 1;
- 
+
             if (h2.get(l2, l2 + mid - 1) ==
                 h2.get_single_hash(mid, '0')) {
                 low = mid;
@@ -180,38 +188,38 @@ int compare_nums(Hashing &h1, int l1, int r1,
                 high = mid - 1;
             }
         }
- 
+
         z2 = low;
     }
- 
+
     // Both numbers are zero
     if (z1 == len1 && z2 == len2)
         return 0;
- 
+
     // One number is zero
     if (z1 == len1)
         return -1;
- 
+
     if (z2 == len2)
         return 1;
- 
+
     // Remove leading zeros
     l1 += z1;
     l2 += z2;
- 
+
     len1 -= z1;
     len2 -= z2;
- 
+
     // Different number of digits
     if (len1 != len2)
         return len1 > len2 ? 1 : -1;
- 
+
     // Same number of digits -> LCP
     int low = 0, high = len1;
- 
+
     while (low < high) {
         int mid = (low + high + 1) >> 1;
- 
+
         if (h1.get(l1, l1 + mid - 1) ==
             h2.get(l2, l2 + mid - 1)) {
             low = mid;
@@ -219,17 +227,17 @@ int compare_nums(Hashing &h1, int l1, int r1,
             high = mid - 1;
         }
     }
- 
+
     int lcp = low;
- 
+
     // Equal
     if (lcp == len1)
         return 0;
- 
+
     // First different digit
     return s1[l1 + lcp] > s2[l2 + lcp] ? 1 : -1;
 }
- 
+
 inline long long combine(pair<int,int> p) {
     return (long long) p.first * mod2 + p.second; // fits in int64 (mod1*mod2 ~1e18)
 }
